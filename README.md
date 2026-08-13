@@ -9,6 +9,7 @@ resolver, serializer, response planner, and audit toolkit for MoonBit.
 - Publishing: not published
 - Final maintainer namespace: not selected
 - Source repository: `https://github.com/hjn0123/moon-http-range`
+- Security contact: `2498311403@qq.com`
 
 ## Overview
 
