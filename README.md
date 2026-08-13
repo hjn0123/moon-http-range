@@ -1,0 +1,206 @@
+# moon-http-range
+
+`moon-http-range` is a strict RFC 9110-oriented HTTP byte-range parser,
+resolver, serializer, response planner, and audit toolkit for MoonBit.
+
+- Module: `localdev/moon-http-range`
+- Version: `0.1.0-dev`
+- Status: local mature MVP
+- Publishing: not published
+- Final maintainer namespace: not selected
+
+## Overview
+
+The library implements the range semantics that an HTTP server, object store,
+download service, media service, or client can reuse. It is deliberately a pure
+semantic layer: it accepts header values and representation lengths, and returns
+typed values or plans. It does not open files, send network data, or decide an
+application's authorization and caching policy.
+
+## Why HTTP Range
+
+Range requests let a recipient ask for selected parts of a representation.
+Common uses include resumable downloads, seeking in media, serving large static
+objects, and fetching small regions of an archive. Correct handling requires more
+than splitting on punctuation: the parser must distinguish invalid syntax from a
+valid but unsatisfiable range and must resolve suffix and open-ended forms safely.
+
+## RFC 9110 Scope
+
+The implemented scope covers RFC 9110 Sections 14.1–14.4 and planning metadata
+for 14.6, plus status guidance for 206 and 416 and defensive controls related to
+Range denial-of-service considerations. See
+[`docs/specification-map.md`](docs/specification-map.md) for the implementation
+and test map.
+
+## Range Model
+
+`ByteRangeSpec` retains the request form and order:
+
+- `Closed(first, last)` for `0-499`;
+- `OpenEnded(first)` for `500-`;
+- `Suffix(length)` for `-500`.
+
+Resolved `ConcreteRange` values are inclusive: `[first, last]`. Their length is
+`last - first + 1`. Positions and representation lengths use `Int64`.
+
+Unknown range units are represented as `Other(unit)` with their raw range set.
+The library never applies byte semantics to an unknown unit.
+
+## Parsing Range
+
+```moonbit
+let request = @range.parse_range("bytes=0-499,-100").unwrap()
+println(@range.serialize_range(request))
+```
+
+`parse_range_with_limits` accepts an explicit `Limits` profile. Decimal values
+are accumulated one digit at a time and checked before multiplication, so values
+above `9223372036854775807` return `IntegerOverflow` rather than wrapping.
+
+Errors carry a stage, kind, offset, and context. The offset is a zero-based
+MoonBit string code-unit offset, not a UTF-8 byte offset.
+
+## Resolving Byte Ranges
+
+```moonbit
+let request = @range.parse_range("bytes=500-,-100").unwrap()
+let result = @range.resolve_byte_ranges(request, 1_000L).unwrap()
+```
+
+Resolution clips a closed range at the representation end, expands an open-ended
+range to the end, and maps a suffix range to the final requested bytes. The
+result includes satisfiable ranges, the original member count, and the count of
+unsatisfiable members.
+
+## Satisfiability
+
+Syntax and satisfiability are separate:
+
+- `bytes=500-400` is syntactically invalid;
+- `bytes=500-600` is valid but unsatisfiable for a 100-byte representation;
+- `bytes=0-99,9999-10000` is satisfiable for a 1000-byte representation because
+  one member is satisfiable;
+- `bytes=-0` parses but resolves to no range;
+- every byte range is unsatisfiable for a zero-length representation.
+
+## Accept-Ranges
+
+`parse_accept_ranges` handles `none`, `bytes`, and comma-separated range units.
+Unit comparison is ASCII case-insensitive. `none` is reserved and cannot be
+combined with another unit. `supports_bytes()` and `supports(unit)` provide
+queries, while `serialize_accept_ranges` provides deterministic output.
+
+## Content-Range
+
+`parse_content_range` and `serialize_content_range` support:
+
+```text
+bytes 0-499/1234
+bytes 42-1233/*
+bytes */1234
+```
+
+For a known complete length, the length must be greater than the last byte
+position. `unsatisfied_content_range(length)` creates the value commonly used
+with a 416 response. Unknown units are retained without invented semantics.
+
+## Response Planning
+
+`plan_byte_range_response` is a pure helper. Given a parsed request, length, and
+caller policy flags, it returns `Ignore`, `Single`, `Multiple`, or
+`Unsatisfiable`. `recommended_status()` maps those to 200, 206, 206, and 416.
+This is guidance after the caller supplies its HTTP policy; the library does not
+control server behavior.
+
+## Multiple Ranges
+
+`plan_multipart_ranges` validates a caller-provided deterministic boundary and
+produces per-part range, `Content-Range`, and content length metadata.
+`multipart_content_type` creates `multipart/byteranges; boundary=...`.
+No multipart body is parsed or streamed.
+
+Server-side helpers are explicit and separate from parsing:
+`sort_ranges`, `merge_overlapping_ranges`, `merge_adjacent_ranges`, and
+`coalesce_ranges`. Parsing and canonical serialization preserve request order
+and never merge members automatically.
+
+## Audit
+
+`audit_range_request` reports advisory findings including excessive counts,
+overlap, duplicates, descending order, many small ranges, zero-length suffixes,
+large values or headers, adjacent ranges, unknown units, and inefficient sets.
+An audit warning does not change parser validity. Resource limits are enforced
+separately by `Limits::default()`, `Limits::strict()`, and
+`Limits::permissive()`.
+
+## CLI
+
+The executable package is `cmd/range-tool`:
+
+```powershell
+moon run cmd/range-tool -- parse --range "bytes=0-499,-100"
+moon run cmd/range-tool -- resolve --range "bytes=0-499,-100" --length 1000
+moon run cmd/range-tool -- content-range --value "bytes 0-499/1000"
+moon run cmd/range-tool -- accept-ranges --value "bytes, exampleunit"
+moon run cmd/range-tool -- plan --range "bytes=0-99,900-" --length 1000
+moon run cmd/range-tool -- audit --range "bytes=0-0,1-1,2-2,3-3" --length 1000
+moon run cmd/range-tool -- stats --range "bytes=0-99"
+moon run cmd/range-tool -- version
+```
+
+Commands emit deterministic text or JSON. Argument normalization is isolated and
+tested because native, JavaScript, and WebAssembly launchers can expose the
+program name differently.
+
+## Examples
+
+Four executable examples live under `examples/parse`, `examples/resolve`,
+`examples/content_range`, and `examples/response_plan`.
+
+```powershell
+moon run examples/parse --target wasm-gc
+moon run examples/resolve --target js
+moon run examples/content_range --target native
+moon run examples/response_plan --target wasm-gc
+```
+
+## Testing
+
+The suite contains focused named tests, 900 deterministic generated cases, and
+every-prefix truncation checks. It covers parsing, overflow, limits, resolution,
+normalization, headers, planning, audit, CLI normalization, and reconstructed RFC
+examples on `wasm-gc`, `js`, and `native`.
+
+Run the fail-fast verification script from PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/verify_all.ps1
+```
+
+See [`docs/testing.md`](docs/testing.md) and
+[`docs/reproduction.md`](docs/reproduction.md).
+
+## Security
+
+Parsing a Range field is not access control. Callers must authorize the selected
+representation and guard the cost of reading, buffering, compressing, and
+transmitting each part. Use limits before parsing untrusted fields and use the
+audit report as one input to server policy. See [`docs/security.md`](docs/security.md).
+
+## Limitations
+
+There is no HTTP server or client, file I/O, networking, If-Range, ETag or date
+evaluation, MIME parser, multipart parser, cache, or authorization system. See
+[`docs/limitations.md`](docs/limitations.md).
+
+## Local Development Status
+
+This directory is the complete local MVP. Its temporary module namespace and
+development version are intentional. It has no selected public owner or final
+maintainer namespace and has not been published.
+
+## License
+
+Licensed under Apache License 2.0. See [`LICENSE`](LICENSE). RFC-derived test
+fixture attribution is recorded in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
