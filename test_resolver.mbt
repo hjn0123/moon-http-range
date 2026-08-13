@@ -101,3 +101,10 @@ test "resolver rejects unknown units" {
 test "concrete range length is inclusive" {
   assert_i64_eq(concrete_range(5L, 5L).length(), 1L)
 }
+
+///|
+test "suffix one selects the final byte" {
+  let ranges = unwrap_resolve("bytes=-1", 10L).ranges()
+  assert_i64_eq(ranges[0].first(), 9L)
+  assert_i64_eq(ranges[0].last(), 9L)
+}
