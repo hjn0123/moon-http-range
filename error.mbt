@@ -11,6 +11,8 @@ pub(all) enum RangeErrorStage {
   Resolve
   Limit
   Plan
+  IfRange
+  HttpDate
 } derive(Eq, Debug)
 
 ///|
@@ -31,6 +33,8 @@ pub(all) enum RangeErrorKind {
   InvalidRepresentationLength
   UnsupportedRangeUnit
   InvalidBoundary
+  InvalidEntityTag
+  InvalidHttpDate
 } derive(Eq, Debug)
 
 ///|
@@ -90,6 +94,8 @@ pub fn RangeErrorStage::name(self : RangeErrorStage) -> String {
     Resolve => "Resolve"
     Limit => "Limit"
     Plan => "Plan"
+    IfRange => "IfRange"
+    HttpDate => "HttpDate"
   }
 }
 
@@ -111,6 +117,8 @@ pub fn RangeErrorKind::name(self : RangeErrorKind) -> String {
     InvalidRepresentationLength => "InvalidRepresentationLength"
     UnsupportedRangeUnit => "UnsupportedRangeUnit"
     InvalidBoundary => "InvalidBoundary"
+    InvalidEntityTag => "InvalidEntityTag"
+    InvalidHttpDate => "InvalidHttpDate"
   }
 }
 

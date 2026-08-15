@@ -30,8 +30,9 @@ valid but unsatisfiable range and must resolve suffix and open-ended forms safel
 ## RFC 9110 Scope
 
 The implemented scope covers RFC 9110 Sections 14.1–14.4 and planning metadata
-for 14.6, plus status guidance for 206 and 416 and defensive controls related to
-Range denial-of-service considerations. See
+for 14.6, plus status guidance for 206 and 416, If-Range validation from
+§13.1.5, IMF-fixdate dates from §5.6.7, and defensive controls related to Range
+denial-of-service considerations. See
 [`docs/specification-map.md`](docs/specification-map.md) for the implementation
 and test map.
 
@@ -114,6 +115,23 @@ caller policy flags, it returns `Ignore`, `Single`, `Multiple`, or
 `Unsatisfiable`. `recommended_status()` maps those to 200, 206, 206, and 416.
 This is guidance after the caller supplies its HTTP policy; the library does not
 control server behavior.
+
+## If-Range and HTTP Dates
+
+`parse_if_range` accepts either an entity-tag (optionally weak-prefixed with
+`W/`) or an IMF-fixdate, and normalizes dates to Unix seconds. `if_range_matches`
+compares a validator against the current representation using strong
+entity-tag comparison (RFC 9110 §8.8.3.2) or exact second equality.
+
+```moonbit
+let validator = @range.parse_if_range("\"xyzzy\"").unwrap()
+let matches = @range.if_range_matches(validator, "\"xyzzy\"", 0L)
+```
+
+`parse_http_date` validates the canonical 29-character IMF-fixdate shape, the
+calendar date (including leap years), and the day-of-week, and returns Unix
+seconds. `http_date_from_unix` is the inverse formatter and rejects years
+outside 0000-9999.
 
 ## Multiple Ranges
 

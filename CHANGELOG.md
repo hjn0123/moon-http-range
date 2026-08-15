@@ -7,5 +7,7 @@
 - Added byte-range resolution, normalization, serialization, and coalescing.
 - Added response, 416, and multipart metadata planning.
 - Added advisory Range request auditing.
+- Added If-Range parsing with strong entity-tag comparison (RFC 9110 §13.1.5).
+- Added IMF-fixdate HTTP-date parsing and formatting (RFC 9110 §5.6.7).
 - Added deterministic CLI commands and four examples.
 - Added cross-target tests, generated cases, truncation checks, and verification.

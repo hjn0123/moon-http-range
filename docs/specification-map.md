@@ -2,6 +2,8 @@
 
 | RFC 9110 area | Project behavior | Implementation | Representative tests |
 | --- | --- | --- | --- |
+| 5.6.7 IMF-fixdate | Strict 29-character shape, calendar and weekday validation, Unix-second conversion | `if_range.mbt` | `test_http_date.mbt` |
+| 13.1.5 If-Range | Entity-tag and HTTP-date validators, strong tag comparison | `if_range.mbt` | `test_if_range.mbt` |
 | 14.1 Range Units | Case-insensitive `bytes`; unknown units retained | `model.mbt`, `range_parser.mbt` | `test_range_parser.mbt` |
 | 14.1.1 Range Specifiers | Range unit and range set separated; order retained | `range_parser.mbt` | `test_range_parser.mbt` |
 | 14.1.2 Byte Ranges | Closed, open-ended, suffix, clipping, satisfiability | `decimal.mbt`, `resolver.mbt` | `test_decimal.mbt`, `test_resolver.mbt` |
