@@ -186,15 +186,22 @@ name differently.
 
 ## Examples
 
-Four executable examples live under `examples/parse`, `examples/resolve`,
-`examples/content_range`, and `examples/response_plan`.
+Six executable examples live under `examples/parse`, `examples/resolve`,
+`examples/content_range`, `examples/response_plan`, `examples/if_range`, and
+`examples/multipart`.
 
 ```powershell
 moon run examples/parse --target wasm-gc
 moon run examples/resolve --target js
 moon run examples/content_range --target native
 moon run examples/response_plan --target wasm-gc
+moon run examples/if_range --target wasm-gc
+moon run examples/multipart --target wasm-gc
 ```
+
+`examples/if_range` replays a resumable download against matching and stale
+validators. `examples/multipart` plans a two-part multipart/byteranges body and
+prints its exact estimated length.
 
 ## Testing
 
