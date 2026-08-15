@@ -115,3 +115,34 @@ pub fn MultipartPlan::content_type(self : MultipartPlan) -> String {
 pub fn MultipartPlan::parts(self : MultipartPlan) -> Array[MultipartPartPlan] {
   self.parts.copy()
 }
+
+///|
+/// Estimate the exact byte length of the multipart/byteranges body framed per
+/// RFC 9110 §14.6, given the per-part Content-Type value. Every delimiter line,
+/// header line, CRLF pair, data byte, and the closing delimiter is counted, so
+/// the value is suitable for a Content-Length decision when the per-part
+/// Content-Type header matches the supplied string.
+pub fn MultipartPlan::estimated_body_length(
+  self : MultipartPlan,
+  part_content_type : String,
+) -> Int64 {
+  let delimiter_length =
+    2 + self.boundary.length() + 2 // "--" + boundary + CRLF
+  let content_type_length =
+    "Content-Type: ".length() + part_content_type.length() + 2
+  let mut total = 0L
+  for part in self.parts() {
+    let content_range_length =
+      "Content-Range: ".length() +
+      serialize_content_range(part.content_range()).length() +
+      2
+    total = total +
+      delimiter_length.to_int64() +
+      content_type_length.to_int64() +
+      content_range_length.to_int64() +
+      2L + // blank line separating headers from data
+      part.content_length() +
+      2L // CRLF before the next delimiter
+  }
+  total + (2 + self.boundary.length() + 2 + 2).to_int64() // "--" + boundary + "--" + CRLF
+}

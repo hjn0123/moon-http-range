@@ -143,7 +143,10 @@ outside 0000-9999.
 `plan_multipart_ranges` validates a caller-provided deterministic boundary and
 produces per-part range, `Content-Range`, and content length metadata.
 `multipart_content_type` creates `multipart/byteranges; boundary=...`.
-No multipart body is parsed or streamed.
+`estimated_body_length` returns the exact byte length of the framed body
+(delimiters, headers, CRLFs, data, and closing delimiter) for a given per-part
+Content-Type, suitable for a Content-Length decision. No multipart body is
+parsed or streamed.
 
 Server-side helpers are explicit and separate from parsing:
 `sort_ranges`, `merge_overlapping_ranges`, `merge_adjacent_ranges`, and

@@ -10,7 +10,7 @@
 | 14.2 Range | Structured parse, limits, canonical serialization | `range_parser.mbt`, `serializer.mbt` | `test_serializer.mbt`, `test_limits.mbt` |
 | 14.3 Accept-Ranges | `none`, unit lists, ASCII-insensitive lookup | `accept_ranges.mbt` | `test_accept_ranges.mbt` |
 | 14.4 Content-Range | Satisfied, unknown length, unsatisfied form | `content_range.mbt` | `test_content_range.mbt` |
-| 14.6 multipart/byteranges | Caller boundary and per-part metadata plan | `multipart_plan.mbt` | `test_response_plan.mbt` |
+| 14.6 multipart/byteranges | Caller boundary, per-part metadata, exact body length estimate | `multipart_plan.mbt` | `test_response_plan.mbt` |
 | 15.3.7 206 Partial Content | Single and multiple response plans | `response_plan.mbt` | `test_response_plan.mbt` |
 | 15.5.17 416 Range Not Satisfiable | All-unsatisfied plan and `bytes */length` helper | `response_plan.mbt`, `content_range.mbt` | `test_response_plan.mbt`, `test_content_range.mbt` |
 | 17.15 Range DoS considerations | Bounded parsing plus advisory request audit | `limits.mbt`, `audit.mbt` | `test_limits.mbt`, `test_audit.mbt` |

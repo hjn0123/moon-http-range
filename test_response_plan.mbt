@@ -257,3 +257,38 @@ test "conditional plan without a validator matches the unconditional plan" {
   ).unwrap()
   assert_eq(conditional, plain)
 }
+
+///|
+test "multipart body length estimate counts the full frame" {
+  // One part 0-9 of 100, boundary BOUNDARY, per-part type text/plain:
+  // delimiter 12 + Content-Type 26 + Content-Range 30 + blank 2 + data 10
+  // + trailing CRLF 2 = 82; closing delimiter "--BOUNDARY--\r\n" = 14.
+  let plan = plan_multipart_ranges([concrete_range(0L, 9L)], 100L, "BOUNDARY")
+    .unwrap()
+  assert_i64_eq(plan.estimated_body_length("text/plain"), 96L)
+}
+
+///|
+test "multipart body length estimate sums every part" {
+  // Part two uses "bytes 90-99/100" (15 chars), so its frame is 84 bytes.
+  let plan = plan_multipart_ranges(
+    [concrete_range(0L, 9L), concrete_range(90L, 99L)],
+    100L,
+    "BOUNDARY",
+  ).unwrap()
+  assert_i64_eq(plan.estimated_body_length("text/plain"), 180L)
+}
+
+///|
+test "multipart body length estimate handles zero parts" {
+  let plan = plan_multipart_ranges([], 100L, "BOUNDARY").unwrap()
+  assert_i64_eq(plan.estimated_body_length("text/plain"), 14L)
+}
+
+///|
+test "multipart body length estimate tracks boundary and type sizes" {
+  let plan = plan_multipart_ranges([concrete_range(0L, 9L)], 100L, "b").unwrap()
+  // delimiter 5 + Content-Type 16 + Content-Range 30 + blank 2 + data 10
+  // + trailing CRLF 2 = 65; closing "--b--\r\n" = 7.
+  assert_i64_eq(plan.estimated_body_length(""), 72L)
+}
