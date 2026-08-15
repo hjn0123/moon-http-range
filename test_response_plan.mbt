@@ -160,3 +160,100 @@ test "multipart planner rejects out of range part" {
     plan_multipart_ranges([concrete_range(0L, 10L)], 10L, "b") is Err(_),
   )
 }
+
+///|
+test "conditional plan matches a strong tag and serves the range" {
+  let plan = plan_conditional_range_response(
+    unwrap_request("bytes=0-9"),
+    100L,
+    Some(EntityTag("\"xyzzy\"")),
+    "\"xyzzy\"",
+    0L,
+    true,
+    true,
+    true,
+  ).unwrap()
+  assert_true(plan is Single(_))
+}
+
+///|
+test "conditional plan ignores the range for a weak tag" {
+  let plan = plan_conditional_range_response(
+    unwrap_request("bytes=0-9"),
+    100L,
+    Some(EntityTag("W/\"xyzzy\"")),
+    "\"xyzzy\"",
+    0L,
+    true,
+    true,
+    true,
+  ).unwrap()
+  assert_true(plan is Ignore)
+}
+
+///|
+test "conditional plan ignores the range for a stale tag" {
+  let plan = plan_conditional_range_response(
+    unwrap_request("bytes=0-9"),
+    100L,
+    Some(EntityTag("\"old\"")),
+    "\"new\"",
+    0L,
+    true,
+    true,
+    true,
+  ).unwrap()
+  assert_true(plan is Ignore)
+}
+
+///|
+test "conditional plan matches an exact HTTP-date" {
+  let plan = plan_conditional_range_response(
+    unwrap_request("bytes=0-9"),
+    100L,
+    Some(HttpDate(784_111_777L)),
+    "anything",
+    784_111_777L,
+    true,
+    true,
+    true,
+  ).unwrap()
+  assert_true(plan is Single(_))
+}
+
+///|
+test "conditional plan ignores the range for a stale date" {
+  let plan = plan_conditional_range_response(
+    unwrap_request("bytes=0-9"),
+    100L,
+    Some(HttpDate(784_111_777L)),
+    "anything",
+    784_111_778L,
+    true,
+    true,
+    true,
+  ).unwrap()
+  assert_true(plan is Ignore)
+}
+
+///|
+test "conditional plan without a validator matches the unconditional plan" {
+  let conditional = plan_conditional_range_response(
+    unwrap_request("bytes=0-9"),
+    100L,
+    None,
+    "unused",
+    0L,
+    true,
+    true,
+    true,
+  ).unwrap()
+  let plain = plan_byte_range_response(
+    unwrap_request("bytes=0-9"),
+    100L,
+    true,
+    true,
+    true,
+  ).unwrap()
+  assert_eq(conditional, plain)
+}

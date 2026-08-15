@@ -116,6 +116,11 @@ caller policy flags, it returns `Ignore`, `Single`, `Multiple`, or
 This is guidance after the caller supplies its HTTP policy; the library does not
 control server behavior.
 
+`plan_conditional_range_response` adds an optional If-Range validator: when the
+validator does not match the current representation (strong comparison for
+tags, exact seconds for dates), the plan is `Ignore` so the caller serves the
+full representation per RFC 9110 §13.1.5.
+
 ## If-Range and HTTP Dates
 
 `parse_if_range` accepts either an entity-tag (optionally weak-prefixed with
