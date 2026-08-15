@@ -13,7 +13,7 @@ fn run_cli(args : Array[String]) -> Unit {
     return
   }
   if normalized[0] == "version" || normalized[0] == "--version" {
-    println("range-tool \{@range.library_version()} (localdev/moon-http-range)")
+    println("range-tool \{@range.library_version()} (hjn0123/moon-http-range)")
     return
   }
   let command = normalized[0]

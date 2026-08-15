@@ -1,5 +1,5 @@
 pkgtype(kind: "executable")
 
 import {
-  "localdev/moon-http-range" @range,
+  "hjn0123/moon-http-range" @range,
 }

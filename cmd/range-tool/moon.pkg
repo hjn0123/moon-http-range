@@ -1,7 +1,7 @@
 pkgtype(kind: "executable")
 
 import {
-  "localdev/moon-http-range" @range,
+  "hjn0123/moon-http-range" @range,
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/core/int64",

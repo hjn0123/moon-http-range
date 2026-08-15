@@ -3,11 +3,11 @@
 `moon-http-range` is a strict RFC 9110-oriented HTTP byte-range parser,
 resolver, serializer, response planner, and audit toolkit for MoonBit.
 
-- Module: `localdev/moon-http-range`
+- Module: `hjn0123/moon-http-range`
 - Version: `0.1.0-dev`
 - Status: local mature MVP
-- Publishing: not published
-- Final maintainer namespace: not selected
+- Publishing: Mooncakes package `hjn0123/moon-http-range`
+- Maintainer namespace: `hjn0123`
 - Source repository: `https://github.com/hjn0123/moon-http-range`
 - Security contact: `2498311403@qq.com`
 
@@ -196,11 +196,10 @@ There is no HTTP server or client, file I/O, networking, If-Range, ETag or date
 evaluation, MIME parser, multipart parser, cache, or authorization system. See
 [`docs/limitations.md`](docs/limitations.md).
 
-## Local Development Status
+## Release Status
 
-This directory is the complete local MVP. Its temporary module namespace and
-development version are intentional. It has no selected public owner or final
-maintainer namespace and has not been published.
+This directory contains the verified MVP source for the `hjn0123/moon-http-range`
+module. The development version is intended for the initial Mooncakes release.
 
 ## License
 
