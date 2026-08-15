@@ -25,6 +25,7 @@ fn run_cli(args : Array[String]) -> Unit {
     "accept-ranges" => cmd_accept_ranges(rest)
     "plan" => cmd_plan(rest)
     "audit" => cmd_audit(rest)
+    "if-range" => cmd_if_range(rest)
     "stats" => cmd_stats(rest)
     _ => print_error("UnknownCommand", "unknown command: \{command}")
   }
@@ -52,6 +53,7 @@ fn known_command(value : String) -> Bool {
   value == "accept-ranges" ||
   value == "plan" ||
   value == "audit" ||
+  value == "if-range" ||
   value == "stats" ||
   value == "version" ||
   value == "help" ||
@@ -63,8 +65,9 @@ fn known_command(value : String) -> Bool {
 fn print_help() -> Unit {
   println("range-tool 0.1.0-dev — RFC 9110 byte-range toolkit")
   println(
-    "usage: range-tool <parse|resolve|content-range|accept-ranges|plan|audit|stats> [options]",
+    "usage: range-tool <parse|resolve|content-range|accept-ranges|plan|audit|if-range|stats> [options]",
   )
   println("range input: --range <value>; representation: --length <int64>")
   println("content-range: --value <value>; accept-ranges: --value <value>")
+  println("audit: --details for per-finding JSON; if-range: --value <If-Range> --etag <etag>")
 }

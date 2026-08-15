@@ -38,3 +38,39 @@ test "cli: Int64 parser rejects malformed values" {
     Ok(_) => fail("expected malformed Int64")
   }
 }
+
+///|
+test "cli: if-range kind name distinguishes validators" {
+  assert_eq(if_range_kind_name(@range.EntityTag("\"x\"")), "EntityTag")
+  assert_eq(if_range_kind_name(@range.HttpDate(0L)), "HttpDate")
+}
+
+///|
+test "cli: has_flag detects a present flag" {
+  assert_true(has_flag(["audit", "--details"], "--details"))
+  assert_false(has_flag(["audit"], "--details"))
+  assert_false(has_flag(["--detail"], "--details"))
+}
+
+///|
+test "cli: audit details renders every finding with kind and context" {
+  let request = @range.parse_range("bytes=0-0,1-1,2-2,3-3").unwrap()
+  let report = @range.audit_range_request(
+    request,
+    raw_input="bytes=0-0,1-1,2-2,3-3",
+    representation_length=100L,
+  )
+  let json = findings_json(report.findings())
+  assert_eq(
+    json,
+    "[{\"kind\":\"ManySmallRanges\",\"context\":\"request contains at least four ranges of 16 bytes or fewer\"},{\"kind\":\"AdjacentRanges\",\"context\":\"resolved ranges are adjacent and may be coalesced\"}]",
+  )
+}
+
+///|
+test "cli: if-range normalization survives argument prefixes" {
+  assert_eq(
+    normalize_args(["range-tool", "if-range", "--value", "\"x\""])[0],
+    "if-range",
+  )
+}

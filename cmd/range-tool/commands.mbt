@@ -86,23 +86,84 @@ fn cmd_plan(args : Array[String]) -> Unit {
 fn cmd_audit(args : Array[String]) -> Unit {
   match range_input(args) {
     Err(error) => print_error("MissingOption", error)
-    Ok(input) =>
+    Ok(input) => {
+      let length = match option_value(args, "--length") {
+        Some(value) =>
+          match parse_i64(value) {
+            Ok(parsed) => parsed
+            Err(error) => {
+              print_error("InvalidOption", error)
+              return
+            }
+          }
+        None => 0L
+      }
       match @range.parse_range(input) {
         Err(error) => print_range_error(error)
         Ok(request) => {
-          let length = match option_value(args, "--length") {
-            Some(value) => parse_i64(value).unwrap_or(0L)
-            None => 0L
-          }
           let report = @range.audit_range_request(
             request,
             raw_input=input,
             representation_length=length,
           )
-          println("{\"ok\":true,\"findings\":\{report.findings().length()}}")
+          if has_flag(args, "--details") {
+            println(
+              "{\"ok\":true,\"findings\":\{findings_json(report.findings())}}",
+            )
+          } else {
+            println("{\"ok\":true,\"findings\":\{report.findings().length()}}")
+          }
         }
       }
+    }
   }
+}
+
+///|
+fn cmd_if_range(args : Array[String]) -> Unit {
+  match (required(args, "--value"), required(args, "--etag"), length_input(args)) {
+    (Ok(value), Ok(etag), Ok(length)) =>
+      match @range.parse_if_range(value) {
+        Err(error) => print_range_error(error)
+        Ok(validator) => {
+          let matches = @range.if_range_matches(validator, etag, length)
+          println(
+            "{\"ok\":true,\"kind\":\{q(if_range_kind_name(validator))},\"matches\":\{matches}}",
+          )
+        }
+      }
+    (Err(error), _, _) | (_, Err(error), _) | (_, _, Err(error)) =>
+      print_error("InvalidOption", error)
+  }
+}
+
+///|
+fn if_range_kind_name(validator : @range.IfRangeValue) -> String {
+  match validator {
+    @range.EntityTag(_) => "EntityTag"
+    @range.HttpDate(_) => "HttpDate"
+  }
+}
+
+///|
+fn has_flag(args : Array[String], name : String) -> Bool {
+  for value in args {
+    if value == name {
+      return true
+    }
+  }
+  false
+}
+
+///|
+fn findings_json(findings : Array[@range.AuditFinding]) -> String {
+  let parts : Array[String] = []
+  for finding in findings {
+    parts.push(
+      "{\"kind\":\{q(finding.kind().name())},\"context\":\{q(finding.context())}}",
+    )
+  }
+  "[\{join(parts)}]"
 }
 
 ///|

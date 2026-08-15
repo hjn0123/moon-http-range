@@ -172,14 +172,17 @@ moon run cmd/range-tool -- resolve --range "bytes=0-499,-100" --length 1000
 moon run cmd/range-tool -- content-range --value "bytes 0-499/1000"
 moon run cmd/range-tool -- accept-ranges --value "bytes, exampleunit"
 moon run cmd/range-tool -- plan --range "bytes=0-99,900-" --length 1000
-moon run cmd/range-tool -- audit --range "bytes=0-0,1-1,2-2,3-3" --length 1000
+moon run cmd/range-tool -- audit --range "bytes=0-0,1-1,2-2,3-3" --length 1000 --details
+moon run cmd/range-tool -- if-range --value "Sun, 06 Nov 1994 08:49:37 GMT" --etag "anything" --length 784111777
 moon run cmd/range-tool -- stats --range "bytes=0-99"
 moon run cmd/range-tool -- version
 ```
 
-Commands emit deterministic text or JSON. Argument normalization is isolated and
-tested because native, JavaScript, and WebAssembly launchers can expose the
-program name differently.
+Commands emit deterministic text or JSON. `audit --details` lists every finding
+with its kind and context, and an invalid `--length` is reported as an error
+instead of being treated as zero. Argument normalization is isolated and tested
+because native, JavaScript, and WebAssembly launchers can expose the program
+name differently.
 
 ## Examples
 
