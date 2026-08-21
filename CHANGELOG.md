@@ -2,6 +2,8 @@
 
 ## 0.1.0 - 2026-08-21
 
+Version `0.1.0` is published to Mooncakes as `hjn0123/moon-http-range`.
+
 - Added strict Range, Accept-Ranges, and Content-Range parsing.
 - Added overflow-safe Int64 decimal handling and configurable limits.
 - Added byte-range resolution, normalization, serialization, and coalescing.

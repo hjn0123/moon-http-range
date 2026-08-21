@@ -19,3 +19,8 @@ prints `ALL CHECKS PASSED` only after the complete sequence succeeds.
 
 The external target directory avoids placing generated artifacts in the source
 tree and can be overridden with `-TargetDir`.
+
+## Publishing
+
+After the local gate and GitHub Actions passed on 2026-08-21, version `0.1.0`
+was published to Mooncakes as `hjn0123/moon-http-range`.

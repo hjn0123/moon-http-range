@@ -235,7 +235,7 @@ state, MIME parser, multipart parser, cache, or authorization system. See
 ## Release Status
 
 Version `0.1.0` is the verified final-acceptance release for the
-`hjn0123/moon-http-range` module.
+`hjn0123/moon-http-range` module and is published on Mooncakes.
 
 ## License
 
