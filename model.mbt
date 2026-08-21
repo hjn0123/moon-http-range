@@ -126,5 +126,5 @@ pub fn ResolvedRangeSet::satisfiable_count(self : ResolvedRangeSet) -> Int {
 
 ///|
 pub fn library_version() -> String {
-  "0.1.0-dev"
+  "0.1.0"
 }

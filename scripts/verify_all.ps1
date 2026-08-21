@@ -63,16 +63,27 @@ try {
   Invoke-Checked "moon version" { & $ResolvedMoon version }
   Invoke-Checked "moon clean" { & $ResolvedMoon clean --target-dir $TargetDir }
   Invoke-Checked "moon fmt --check" { & $ResolvedMoon fmt --check --target-dir $TargetDir }
+  Invoke-Checked "moon info" { & $ResolvedMoon info --target-dir $TargetDir }
 
-  foreach ($target in @("wasm-gc", "js", "native")) {
-    Invoke-Checked "moon check --target $target" {
-      & $ResolvedMoon check --target $target --target-dir $TargetDir
+  foreach ($target in @("wasm", "wasm-gc", "js", "native")) {
+    Invoke-Checked "moon check --target $target --deny-warn" {
+      & $ResolvedMoon check --target $target --deny-warn --target-dir $TargetDir
     }
-    Invoke-Checked "moon test --target $target" {
-      & $ResolvedMoon test --target $target --target-dir $TargetDir
+    Invoke-Checked "moon build --target $target" {
+      & $ResolvedMoon build --target $target --target-dir $TargetDir
+    }
+    Invoke-Checked "moon test --target $target --deny-warn" {
+      & $ResolvedMoon test --target $target --deny-warn --target-dir $TargetDir
     }
   }
 
+  Invoke-Checked "CLI version smoke test" {
+    $Output = & $ResolvedMoon run --target wasm --target-dir $TargetDir cmd/range-tool version
+    $Output | Write-Host
+    if ($LASTEXITCODE -ne 0 -or $Output -notmatch "range-tool 0\.1\.0") {
+      throw "CLI version smoke test returned an unexpected version"
+    }
+  }
   Invoke-Checked "CLI parse smoke test" {
     $Output = & $ResolvedMoon run --target wasm-gc --target-dir $TargetDir cmd/range-tool `
       parse --range "bytes=0-499,-100"
@@ -98,7 +109,14 @@ try {
     }
   }
 
-  foreach ($example in @("parse", "resolve", "content_range", "response_plan")) {
+  foreach ($example in @(
+    "parse",
+    "resolve",
+    "content_range",
+    "response_plan",
+    "if_range",
+    "multipart"
+  )) {
     Invoke-Checked "example: $example" {
       & $ResolvedMoon run --target wasm-gc --target-dir $TargetDir "examples/$example"
     }

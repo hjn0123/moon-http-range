@@ -263,8 +263,7 @@ test "multipart body length estimate counts the full frame" {
   // One part 0-9 of 100, boundary BOUNDARY, per-part type text/plain:
   // delimiter 12 + Content-Type 26 + Content-Range 30 + blank 2 + data 10
   // + trailing CRLF 2 = 82; closing delimiter "--BOUNDARY--\r\n" = 14.
-  let plan = plan_multipart_ranges([concrete_range(0L, 9L)], 100L, "BOUNDARY")
-    .unwrap()
+  let plan = plan_multipart_ranges([concrete_range(0L, 9L)], 100L, "BOUNDARY").unwrap()
   assert_i64_eq(plan.estimated_body_length("text/plain"), 96L)
 }
 

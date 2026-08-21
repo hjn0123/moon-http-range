@@ -62,8 +62,7 @@ test "cli: audit details renders every finding with kind and context" {
   )
   let json = findings_json(report.findings())
   assert_eq(
-    json,
-    "[{\"kind\":\"ManySmallRanges\",\"context\":\"request contains at least four ranges of 16 bytes or fewer\"},{\"kind\":\"AdjacentRanges\",\"context\":\"resolved ranges are adjacent and may be coalesced\"}]",
+    json, "[{\"kind\":\"ManySmallRanges\",\"context\":\"request contains at least four ranges of 16 bytes or fewer\"},{\"kind\":\"AdjacentRanges\",\"context\":\"resolved ranges are adjacent and may be coalesced\"}]",
   )
 }
 

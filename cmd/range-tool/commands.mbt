@@ -121,7 +121,8 @@ fn cmd_audit(args : Array[String]) -> Unit {
 
 ///|
 fn cmd_if_range(args : Array[String]) -> Unit {
-  match (required(args, "--value"), required(args, "--etag"), length_input(args)) {
+  match
+    (required(args, "--value"), required(args, "--etag"), length_input(args)) {
     (Ok(value), Ok(etag), Ok(length)) =>
       match @range.parse_if_range(value) {
         Err(error) => print_range_error(error)

@@ -29,10 +29,7 @@ test "http-date parses the RFC 9110 example timestamp" {
 
 ///|
 test "http-date formats the RFC 9110 example timestamp" {
-  assert_str_eq(
-    format_date(784_111_777L),
-    "Sun, 06 Nov 1994 08:49:37 GMT",
-  )
+  assert_str_eq(format_date(784_111_777L), "Sun, 06 Nov 1994 08:49:37 GMT")
 }
 
 ///|
@@ -47,18 +44,12 @@ test "http-date formats a negative timestamp" {
 
 ///|
 test "http-date accepts a leap second" {
-  assert_i64_eq(
-    unwrap_date("Tue, 30 Jun 2015 23:59:60 GMT"),
-    1_435_708_800L,
-  )
+  assert_i64_eq(unwrap_date("Tue, 30 Jun 2015 23:59:60 GMT"), 1_435_708_800L)
 }
 
 ///|
 test "http-date accepts February 29 in a leap year" {
-  assert_i64_eq(
-    unwrap_date("Tue, 29 Feb 2000 00:00:00 GMT"),
-    951_782_400L,
-  )
+  assert_i64_eq(unwrap_date("Tue, 29 Feb 2000 00:00:00 GMT"), 951_782_400L)
 }
 
 ///|
@@ -87,25 +78,46 @@ test "http-date rejects a wrong literal timezone" {
 
 ///|
 test "http-date rejects out-of-range time fields" {
-  assert_eq(expect_date_error("Sun, 06 Nov 1994 24:00:00 GMT").kind(), InvalidHttpDate)
-  assert_eq(expect_date_error("Sun, 06 Nov 1994 23:60:00 GMT").kind(), InvalidHttpDate)
-  assert_eq(expect_date_error("Sun, 06 Nov 1994 23:59:61 GMT").kind(), InvalidHttpDate)
+  assert_eq(
+    expect_date_error("Sun, 06 Nov 1994 24:00:00 GMT").kind(),
+    InvalidHttpDate,
+  )
+  assert_eq(
+    expect_date_error("Sun, 06 Nov 1994 23:60:00 GMT").kind(),
+    InvalidHttpDate,
+  )
+  assert_eq(
+    expect_date_error("Sun, 06 Nov 1994 23:59:61 GMT").kind(),
+    InvalidHttpDate,
+  )
 }
 
 ///|
 test "http-date rejects a wrong month name" {
-  assert_eq(expect_date_error("Sun, 06 Jaz 1994 08:49:37 GMT").kind(), InvalidHttpDate)
+  assert_eq(
+    expect_date_error("Sun, 06 Jaz 1994 08:49:37 GMT").kind(),
+    InvalidHttpDate,
+  )
 }
 
 ///|
 test "http-date rejects a wrong overall length" {
-  assert_eq(expect_date_error("Sun, 06 Nov 1994 08:49:37  GMT").kind(), InvalidHttpDate)
-  assert_eq(expect_date_error("Sun, 06 Nov 1994 08:49:37").kind(), InvalidHttpDate)
+  assert_eq(
+    expect_date_error("Sun, 06 Nov 1994 08:49:37  GMT").kind(),
+    InvalidHttpDate,
+  )
+  assert_eq(
+    expect_date_error("Sun, 06 Nov 1994 08:49:37").kind(),
+    InvalidHttpDate,
+  )
 }
 
 ///|
 test "http-date rejects a non-digit year" {
-  assert_eq(expect_date_error("Sun, 06 Nov 2a34 08:49:37 GMT").kind(), InvalidHttpDate)
+  assert_eq(
+    expect_date_error("Sun, 06 Nov 2a34 08:49:37 GMT").kind(),
+    InvalidHttpDate,
+  )
 }
 
 ///|

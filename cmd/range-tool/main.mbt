@@ -63,11 +63,13 @@ fn known_command(value : String) -> Bool {
 
 ///|
 fn print_help() -> Unit {
-  println("range-tool 0.1.0-dev — RFC 9110 byte-range toolkit")
+  println("range-tool 0.1.0 — RFC 9110 byte-range toolkit")
   println(
     "usage: range-tool <parse|resolve|content-range|accept-ranges|plan|audit|if-range|stats> [options]",
   )
   println("range input: --range <value>; representation: --length <int64>")
   println("content-range: --value <value>; accept-ranges: --value <value>")
-  println("audit: --details for per-finding JSON; if-range: --value <If-Range> --etag <etag>")
+  println(
+    "audit: --details for per-finding JSON; if-range: --value <If-Range> --etag <etag>",
+  )
 }

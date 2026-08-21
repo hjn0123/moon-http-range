@@ -103,16 +103,14 @@ test "strong etag comparison rejects different opaque tags" {
 
 ///|
 test "if-range matching uses strong comparison for tags" {
-  assert_true(
-    if_range_matches(EntityTag("\"xyzzy\""), "\"xyzzy\"", 0L),
-  )
-  assert_false(
-    if_range_matches(EntityTag("W/\"xyzzy\""), "\"xyzzy\"", 0L),
-  )
+  assert_true(if_range_matches(EntityTag("\"xyzzy\""), "\"xyzzy\"", 0L))
+  assert_false(if_range_matches(EntityTag("W/\"xyzzy\""), "\"xyzzy\"", 0L))
 }
 
 ///|
 test "if-range matching compares dates as Unix seconds" {
-  assert_true(if_range_matches(HttpDate(784_111_777L), "anything", 784_111_777L))
+  assert_true(
+    if_range_matches(HttpDate(784_111_777L), "anything", 784_111_777L),
+  )
   assert_false(if_range_matches(HttpDate(784_111_777L), "anything", 1L))
 }

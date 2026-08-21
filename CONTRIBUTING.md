@@ -1,8 +1,8 @@
 # Contributing
 
 Keep changes inside the documented range-semantics scope. HTTP transports, file
-serving, If-Range, validators, caches, and authorization belong in integrating
-projects.
+serving, persistent validator state, caches, and authorization belong in
+integrating projects.
 
 Before proposing a change:
 
@@ -11,6 +11,7 @@ Before proposing a change:
 3. preserve the separation between parsing, resolution, normalization, planning,
    and advisory audit;
 4. document any behavior or scope change;
-5. run `scripts/verify_all.ps1` and ensure it completes successfully.
+5. run `scripts/verify_all.ps1` and ensure its strict four-target gate completes
+   successfully.
 
 Do not add time, random, file, or network dependencies to the core library.

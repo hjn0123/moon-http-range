@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-dev
+## 0.1.0 - 2026-08-21
 
 - Added strict Range, Accept-Ranges, and Content-Range parsing.
 - Added overflow-safe Int64 decimal handling and configurable limits.
@@ -13,3 +13,4 @@
 - Added IMF-fixdate HTTP-date parsing and formatting (RFC 9110 §5.6.7).
 - Added deterministic CLI commands and six examples.
 - Added cross-target tests, generated cases, truncation checks, stress edges, and verification.
+- Added strict four-target verification and GitHub Actions CI for the stable release.

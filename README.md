@@ -4,12 +4,12 @@
 resolver, serializer, response planner, and audit toolkit for MoonBit.
 
 - Module: `hjn0123/moon-http-range`
-- Version: `0.1.0-dev`
-- Status: local mature MVP
-- Publishing: Mooncakes package `hjn0123/moon-http-range`
+- Version: `0.1.0`
+- Status: stable final-acceptance release
+- Mooncakes: <https://mooncakes.io/package/hjn0123/moon-http-range>
 - Maintainer namespace: `hjn0123`
 - Source repository: `https://github.com/hjn0123/moon-http-range`
-- Security contact: `2498311403@qq.com`
+- Security reporting: see [`docs/security.md`](docs/security.md)
 
 ## Overview
 
@@ -205,10 +205,10 @@ prints its exact estimated length.
 
 ## Testing
 
-The suite contains focused named tests, 900 deterministic generated cases, and
+The suite contains 187 focused named tests, 2,700 deterministic generated cases, and
 every-prefix truncation checks. It covers parsing, overflow, limits, resolution,
 normalization, headers, planning, audit, CLI normalization, and reconstructed RFC
-examples on `wasm-gc`, `js`, and `native`.
+examples on `wasm`, `wasm-gc`, `js`, and `native`.
 
 Run the fail-fast verification script from PowerShell:
 
@@ -228,14 +228,14 @@ audit report as one input to server policy. See [`docs/security.md`](docs/securi
 
 ## Limitations
 
-There is no HTTP server or client, file I/O, networking, If-Range, ETag or date
-evaluation, MIME parser, multipart parser, cache, or authorization system. See
+There is no HTTP server or client, file I/O, networking, persistent validator
+state, MIME parser, multipart parser, cache, or authorization system. See
 [`docs/limitations.md`](docs/limitations.md).
 
 ## Release Status
 
-This directory contains the verified MVP source for the `hjn0123/moon-http-range`
-module. The development version is intended for the initial Mooncakes release.
+Version `0.1.0` is the verified final-acceptance release for the
+`hjn0123/moon-http-range` module.
 
 ## License
 

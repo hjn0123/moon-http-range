@@ -56,11 +56,7 @@ pub fn plan_conditional_range_response(
     None => ()
   }
   plan_byte_range_response(
-    request,
-    representation_length,
-    method_is_get,
-    range_supported,
-    apply_ranges,
+    request, representation_length, method_is_get, range_supported, apply_ranges,
   )
 }
 

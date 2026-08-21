@@ -32,7 +32,10 @@ test "stress: default limits reject a 33rd range" {
     parts.push("0-0")
   }
   let error = match
-    parse_range_with_limits("bytes=" + join_strings(parts, ","), Limits::default()) {
+    parse_range_with_limits(
+      "bytes=" + join_strings(parts, ","),
+      Limits::default(),
+    ) {
     Ok(_) => fail("expected LimitExceeded")
     Err(error) => error
   }
@@ -47,8 +50,7 @@ test "stress: strict input limit accepts exactly 1024 bytes" {
   let input = "bytes=0-" + repeat_string(" ", 1016)
   let request = parse_range_with_limits(input, Limits::strict()).unwrap()
   assert_true(request.specs()[0] is OpenEnded(_))
-  let error = match
-    parse_range_with_limits(input + " ", Limits::strict()) {
+  let error = match parse_range_with_limits(input + " ", Limits::strict()) {
     Ok(_) => fail("expected LimitExceeded")
     Err(error) => error
   }
@@ -61,7 +63,8 @@ test "stress: 19-digit boundary around the Int64 maximum" {
     parse_range_with_limits(
       "bytes=9223372036854775807-9223372036854775807",
       Limits::default(),
-    ) is Ok(_),
+    )
+    is Ok(_),
   )
   let error = match
     parse_range_with_limits("bytes=9223372036854775808-0", Limits::default()) {
@@ -107,7 +110,10 @@ test "stress: unknown unit raw sets respect their own limit" {
   ).unwrap()
   assert_true(request.unit() is Other(_))
   let error = match
-    parse_range_with_limits("items=" + repeat_string("x", 513), Limits::strict()) {
+    parse_range_with_limits(
+      "items=" + repeat_string("x", 513),
+      Limits::strict(),
+    ) {
     Ok(_) => fail("expected LimitExceeded")
     Err(error) => error
   }

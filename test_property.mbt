@@ -37,8 +37,7 @@ test "600 deterministic Content-Range parse serialize round trips" {
     state = state * 1_664_525 + 1_013_904_223
     let length = 1L + ((state >> 7) & 65_535).to_int64()
     let first = ((state >> 5) & 32_767).to_int64() % length
-    let last =
-      first + ((state >> 11) & 4_095).to_int64() % (length - first)
+    let last = first + ((state >> 11) & 4_095).to_int64() % (length - first)
     let value = if case % 3 == 0 {
       Satisfied(Bytes, first, last, Some(length))
     } else if case % 3 == 1 {

@@ -1,6 +1,6 @@
 name = "hjn0123/moon-http-range"
 
-version = "0.1.0-dev"
+version = "0.1.0"
 
 readme = "README.md"
 

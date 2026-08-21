@@ -42,8 +42,8 @@ named_tests = sum(
 )
 
 property_text = (ROOT / "test_property.mbt").read_text(encoding="utf-8")
-property_match = re.search(r"case\s*<\s*([0-9_]+)", property_text)
-property_cases = int(property_match.group(1).replace("_", "")) if property_match else 0
+property_matches = re.findall(r"case\s*<\s*([0-9_]+)", property_text)
+property_cases = sum(int(value.replace("_", "")) for value in property_matches)
 
 truncation_text = (ROOT / "test_truncation.mbt").read_text(encoding="utf-8")
 truncation_cases = 0

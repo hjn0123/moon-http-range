@@ -1,6 +1,6 @@
 # Testing
 
-Tests are deterministic and run on `wasm-gc`, `js`, and `native`.
+Tests are deterministic and run on `wasm`, `wasm-gc`, `js`, and `native`.
 
 The named suite covers syntax, OWS, case-insensitive units, unknown units,
 overflow, malformed numbers, suffix and open-ended resolution, clipping,
@@ -9,7 +9,7 @@ normalization, `Accept-Ranges`, `Content-Range`, response and multipart plans,
 limits, audit findings, errors, If-Range validators, IMF-fixdate dates,
 reconstructed RFC examples, and CLI helpers.
 
-`test_property.mbt` executes 1,800 generated cases from fixed-seed integer
+`test_property.mbt` executes 2,700 generated cases from fixed-seed integer
 generators. The Range suite checks parse/serialize stability, canonical
 idempotence, resolved interval invariants, and ordered non-overlapping coalesced
 output. The extended suites round-trip `Content-Range` and `Accept-Ranges`

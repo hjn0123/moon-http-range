@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up MoonBit
+        uses: hustcer/setup-moonbit@v1.22
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Show toolchain
+        run: moon version --all
+
+      - name: Format and interface checks
+        run: |
+          moon fmt --check
+          moon info
+
+      - name: Strict four-target validation
+        run: |
+          moon check --target all --deny-warn
+          moon build --target all
+          moon test --target all --deny-warn
+
+      - name: CLI smoke tests
+        run: |
+          moon run --target wasm cmd/range-tool version | grep 'range-tool 0.1.0'
+          moon run --target wasm-gc cmd/range-tool parse --range 'bytes=0-499,-100' | grep '"ok":true'
+          moon run --target js cmd/range-tool resolve --range 'bytes=0-499,-100' --length 1000 | grep '"ok":true'
+          moon run --target native cmd/range-tool plan --range 'bytes=0-99,900-' --length 1000 | grep '"ok":true'
+
+      - name: Run all examples
+        run: |
+          moon run examples/parse
+          moon run examples/resolve
+          moon run examples/content_range
+          moon run examples/response_plan
+          moon run examples/if_range
+          moon run examples/multipart
+
+      - name: Repository checks
+        run: |
+          python3 scripts/count_code.py
+          moon package --list

@@ -126,14 +126,13 @@ pub fn MultipartPlan::estimated_body_length(
   self : MultipartPlan,
   part_content_type : String,
 ) -> Int64 {
-  let delimiter_length =
-    2 + self.boundary.length() + 2 // "--" + boundary + CRLF
-  let content_type_length =
-    "Content-Type: ".length() + part_content_type.length() + 2
+  let delimiter_length = 2 + self.boundary.length() + 2 // "--" + boundary + CRLF
+  let content_type_length = "Content-Type: ".length() +
+    part_content_type.length() +
+    2
   let mut total = 0L
   for part in self.parts() {
-    let content_range_length =
-      "Content-Range: ".length() +
+    let content_range_length = "Content-Range: ".length() +
       serialize_content_range(part.content_range()).length() +
       2
     total = total +

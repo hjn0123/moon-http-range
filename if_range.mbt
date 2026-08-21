@@ -77,7 +77,12 @@ pub fn parse_http_date(input : String) -> Result[Int64, RangeError] {
   if trimmed[3] != ','.to_int().to_uint16() ||
     trimmed[4] != ' '.to_int().to_uint16() {
     return Err(
-      range_error(HttpDate, InvalidHttpDate, 3, "expected ',' SP after day-name"),
+      range_error(
+        HttpDate,
+        InvalidHttpDate,
+        3,
+        "expected ',' SP after day-name",
+      ),
     )
   }
   let day_name = trimmed[:3].to_owned()
@@ -179,7 +184,7 @@ pub fn http_date_from_unix(seconds : Int64) -> Result[String, RangeError] {
   }
   let (year, month, day) = civil_from_days(days)
   let hour = tod / 3_600L
-  let minute = (tod % 3_600L) / 60L
+  let minute = tod % 3_600L / 60L
   let second = tod % 60L
   match format_year(year) {
     Err(error) => Err(error)
@@ -192,11 +197,7 @@ pub fn http_date_from_unix(seconds : Int64) -> Result[String, RangeError] {
 
 ///|
 fn parse_entity_tag(input : String) -> Result[String, RangeError] {
-  let rest = if has_prefix(input, "W/") {
-    input[2:].to_owned()
-  } else {
-    input
-  }
+  let rest = if has_prefix(input, "W/") { input[2:].to_owned() } else { input }
   if rest.length() < 2 ||
     rest[0] != '"'.to_int().to_uint16() ||
     rest[rest.length() - 1] != '"'.to_int().to_uint16() {
@@ -250,10 +251,7 @@ fn parse_two_digits(
 }
 
 ///|
-fn parse_four_digits(
-  input : String,
-  offset : Int,
-) -> Result[Int64, RangeError] {
+fn parse_four_digits(input : String, offset : Int) -> Result[Int64, RangeError] {
   let mut value = 0L
   for i = offset; i < offset + 4; i = i + 1 {
     if !is_digit(input[i].to_int().unsafe_to_char()) {
@@ -269,24 +267,22 @@ fn parse_four_digits(
 ///|
 fn month_number(text : String) -> Result[Int64, RangeError] {
   let names = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
+    "Dec",
   ]
   for i = 0; i < names.length(); i = i + 1 {
     if ascii_equal(text, names[i]) {
       return Ok((i + 1).to_int64())
     }
   }
-  Err(
-    range_error(HttpDate, InvalidHttpDate, 8, "unknown month name: \{text}"),
-  )
+  Err(range_error(HttpDate, InvalidHttpDate, 8, "unknown month name: \{text}"))
 }
 
 ///|
 fn month_name(month : Int64) -> String {
   let names = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
+    "Dec",
   ]
   names[month.to_int() - 1]
 }
@@ -295,7 +291,7 @@ fn month_name(month : Int64) -> String {
 fn weekday_name(days : Int64) -> String {
   // 1970-01-01 was a Thursday; index 0 is Thursday.
   let names = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"]
-  let index = ((days % 7L) + 7L) % 7L
+  let index = (days % 7L + 7L) % 7L
   names[index.to_int()]
 }
 
